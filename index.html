@@ -1,13 +1,276 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#101820">
-<title>红色警戒：钢铁洪流</title>
-<style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;color:#e5e7eb;font:14px system-ui,"PingFang SC",sans-serif;touch-action:none}main{height:100dvh;display:flex;flex-direction:column}.top{height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#1b2632;border-bottom:1px solid #475569}.title{font-weight:800;color:#fbbf24}.stats{font-family:monospace;color:#fde68a}.field{position:relative;flex:1;min-height:0}canvas{width:100%;height:100%;display:block;touch-action:none}.toast{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#020617dd;border:1px solid #d97706;border-radius:6px;padding:7px 12px;pointer-events:none;white-space:nowrap}.bar{display:flex;gap:8px;padding:9px;background:#1b2632;border-top:1px solid #475569;justify-content:center;flex-wrap:wrap}button{border:1px solid #64748b;border-radius:6px;background:linear-gradient(#334155,#1e293b);color:#f8fafc;padding:10px 12px;font-weight:700;font-size:13px;touch-action:manipulation}button:active{filter:brightness(1.35)}button.primary{border-color:#f87171;background:linear-gradient(#991b1b,#7f1d1d)}button.blue{border-color:#60a5fa;background:linear-gradient(#1d4ed8,#1e3a8a)}.overlay{position:absolute;inset:0;background:#000b;display:grid;place-items:center;padding:18px}.card{width:min(440px,100%);background:#17212c;border:1px solid #64748b;border-radius:12px;padding:20px;box-shadow:0 16px 50px #000b}.card h1{font-size:21px;color:#fbbf24;margin:0 0 8px}.card p{line-height:1.55;color:#cbd5e1}.choices{display:flex;gap:10px}.choices button{flex:1}.hidden{display:none!important}.hint{font-size:12px;color:#94a3b8;text-align:center;padding:0 8px 7px;background:#1b2632}@media(min-width:700px){.top{height:54px}.bar{justify-content:flex-end;padding-right:24px}.bar button{min-width:120px}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#101820">
+  <title>红色警戒：钢铁洪流</title>
+  <style>
+    * { box-sizing: border-box }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #101820; color: #e5e7eb; font: 14px system-ui, "PingFang SC", sans-serif; touch-action: none }
+    main { height: 100dvh; display: flex; flex-direction: column }
+    .top { height: 48px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; background: #1b2632; border-bottom: 1px solid #475569 }
+    .title { color: #fbbf24; font-weight: 800 }
+    .stats { color: #fde68a; font-family: monospace }
+    .field { position: relative; flex: 1; min-height: 0 }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none }
+    .toast { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); padding: 7px 12px; border: 1px solid #d97706; border-radius: 6px; background: #020617dd; pointer-events: none; white-space: nowrap }
+    .bar { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; padding: 9px; border-top: 1px solid #475569; background: #1b2632 }
+    button { padding: 10px 12px; border: 1px solid #64748b; border-radius: 6px; background: linear-gradient(#334155, #1e293b); color: #f8fafc; font-size: 13px; font-weight: 700; touch-action: manipulation }
+    button:active { filter: brightness(1.35) }
+    .primary { border-color: #f87171; background: linear-gradient(#991b1b, #7f1d1d) }
+    .blue { border-color: #60a5fa; background: linear-gradient(#1d4ed8, #1e3a8a) }
+    .overlay { position: absolute; inset: 0; display: grid; place-items: center; padding: 18px; background: #000b }
+    .card { width: min(440px, 100%); padding: 20px; border: 1px solid #64748b; border-radius: 12px; background: #17212c; box-shadow: 0 16px 50px #000b }
+    .card h1 { margin: 0 0 8px; color: #fbbf24; font-size: 21px }
+    .card p { color: #cbd5e1; line-height: 1.55 }
+    .choices { display: flex; gap: 10px }
+    .choices button { flex: 1 }
+    .hidden { display: none }
+    .hint { padding: 0 8px 7px; background: #1b2632; color: #94a3b8; font-size: 12px; text-align: center }
+    @media (min-width: 700px) { .top { height: 54px } .bar { justify-content: flex-end; padding-right: 24px } .bar button { min-width: 120px } }
+  </style>
 </head>
-<body><main><header class="top"><span class="title">🎖️ 红色警戒：钢铁洪流</span><span class="stats">💰 <b id="money">6500</b>　⏱ <b id="clock">00:00</b></span></header><section class="field"><canvas id="game"></canvas><div class="toast" id="toast">点选蓝色部队，再点地图下达指令</div><div class="overlay" id="start"><div class="card"><h1>钢铁洪流 · 即时战略</h1><p>采矿、扩建基地、训练装甲部队，摧毁敌军指挥部。点选己方单位后点击地图移动；点击敌军即可发起攻击。支持触屏和鼠标。</p><div class="choices"><button class="blue" id="allies">盟军开战</button><button class="primary" id="soviet">苏军开战</button></div></div></div><div class="overlay hidden" id="over"><div class="card"><h1 id="result">战斗结束</h1><p>你的部队已经完成本次作战。</p><button class="primary" id="again">再来一局</button></div></div></section><div class="hint">触屏：点选单位 → 点目的地　·　电脑：点击选择/下令，WASD 移动视野</div><nav class="bar"><button id="select">⚔️ 全军</button><button id="train">🛡️ 训练坦克　$700</button><button id="power">⚡ 建造发电厂　$500</button><button class="primary" id="restart">🔄 重开</button></nav></main>
-<script>
-(()=>{'use strict';const c=document.querySelector('#game'),x=c.getContext('2d'),moneyEl=document.querySelector('#money'),clockEl=document.querySelector('#clock');let dpr=1,W=0,H=0,units=[],enemy=[],bullets=[],selected=null,cash=6500,time=0,last=0,active=false,won=false,base={x:0,y:0,hp:100},foe={x:0,y:0,hp:100},keys={};const rand=(a,b)=>a+Math.random()*(b-a);function resize(){const r=c.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);c.width=r.width*dpr;c.height=r.height*dpr;W=r.width;H=r.height;x.setTransform(dpr,0,0,dpr,0,0);base.x=W*.16;base.y=H*.55;foe.x=W*.83;foe.y=H*.35}new ResizeObserver(resize).observe(c);function start(){resize();cash=6500;time=0;units=[{x:base.x+48,y:base.y+50,hp:100,max:100,team:0,sel:false},{x:base.x+80,y:base.y+75,hp:100,max:100,team:0,sel:false},{x:base.x+68,y:base.y+28,hp:100,max:100,team:0,sel:false}];enemy=[{x:foe.x-35,y:foe.y+45,hp:100,max:100,team:1}];bullets=[];base.hp=foe.hp=100;selected=null;active=true;document.querySelector('#start').classList.add('hidden');document.querySelector('#over').classList.add('hidden');say('基地已部署，指挥官！');last=performance.now();requestAnimationFrame(loop)}function say(s){let e=document.querySelector('#toast');e.textContent=s;e.style.opacity=1;clearTimeout(say.t);say.t=setTimeout(()=>e.style.opacity=.25,2200)}function all(){units.forEach(u=>u.sel=true);selected=units[0]||null;say('已选中全部作战单位')}function moveTo(u,p){u.tx=p.x;u.ty=p.y}function fire(a,b){bullets.push({x:a.x,y:a.y,target:b,speed:210,team:a.team})}function loop(ts){if(!active)return;let dt=Math.min(.04,(ts-last)/1000);last=ts;time+=dt;cash+=dt*3;moneyEl.textContent=Math.floor(cash);clockEl.textContent=String(time/60|0).padStart(2,'0')+':'+String(time%60|0).padStart(2,'0');for(const u of [...units,...enemy]){if(u.tx!=null){let dx=u.tx-u.x,dy=u.ty-u.y,d=Math.hypot(dx,dy);if(d<4){u.tx=u.ty=null}else{u.x+=dx/d*Math.min(d,65*dt);u.y+=dy/d*Math.min(d,65*dt)}}const targets=u.team?units:[...enemy,{x:foe.x,y:foe.y,hp:foe.hp,base:true}];let t=targets.filter(t=>t.hp>0).sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y))[0];if(t&&Math.hypot(t.x-u.x,t.y-u.y)<155&&(u.cool||0)<=0){fire(u,t);u.cool=.85}u.cool=Math.max(0,(u.cool||0)-dt)}for(const b of bullets){let dx=b.target.x-b.x,dy=b.target.y-b.y,d=Math.hypot(dx,dy);if(d<8){b.target.hp-=b.team?14:12;b.dead=true;if(b.target.base&&b.target.hp<=0){foe.hp=b.target.hp;end(true)}if(b.target===base&&b.target.hp<=0)end(false)}else{b.x+=dx/d*b.speed*dt;b.y+=dy/d*b.speed*dt}}bullets=bullets.filter(b=>!b.dead);if(Math.random()<dt*.035&&enemy.length<7&&active)enemy.push({x:foe.x+rand(-25,25),y:foe.y+rand(-25,25),hp:100,max:100,team:1});draw();requestAnimationFrame(loop)}function draw(){x.clearRect(0,0,W,H);x.fillStyle='#283c2b';x.fillRect(0,0,W,H);for(let i=0;i<110;i++){let px=(i*137)%W,py=(i*79)%H;x.fillStyle=i%3?'#30482f':'#455a35';x.fillRect(px,py,15,12)}x.fillStyle='#17466a';x.fillRect(0,H*.48,W,30);x.fillStyle='#746b56';x.fillRect(W*.48,H*.46,W*.08,68);for(let i=0;i<8;i++){let ox=W*.28+(i%4)*16,oy=H*.3+Math.floor(i/4)*15;x.fillStyle='#eab308';x.beginPath();x.arc(ox,oy,5,0,7);x.fill()}building(base.x,base.y,'#2563eb','🏛️',base.hp);building(foe.x,foe.y,'#dc2626','🏭',foe.hp);units.forEach(unit);enemy.forEach(unit);for(const b of bullets){x.fillStyle=b.team?'#fb923c':'#fde047';x.beginPath();x.arc(b.x,b.y,3,0,7);x.fill()}}function building(px,py,color,icon,hp){x.fillStyle='#111827';x.fillRect(px-25,py-22,50,44);x.strokeStyle=color;x.lineWidth=3;x.strokeRect(px-25,py-22,50,44);x.font='25px sans-serif';x.textAlign='center';x.fillText(icon,px,py+8);x.fillStyle='#111';x.fillRect(px-23,py-30,46,4);x.fillStyle='#22c55e';x.fillRect(px-23,py-30,46*Math.max(0,hp/100),4)}function unit(u){x.fillStyle=u.team?'#ef4444':'#60a5fa';x.beginPath();x.arc(u.x,u.y,11,0,7);x.fill();x.fillStyle='#0f172a';x.fillRect(u.x-7,u.y-4,14,8);x.fillStyle='#cbd5e1';x.fillRect(u.x,u.y-2,14,3);if(u.sel){x.strokeStyle='#4ade80';x.lineWidth=2;x.beginPath();x.arc(u.x,u.y,16,0,7);x.stroke()}x.fillStyle='#111';x.fillRect(u.x-12,u.y-17,24,3);x.fillStyle='#22c55e';x.fillRect(u.x-12,u.y-17,24*Math.max(0,u.hp/u.max),3)}function end(win){if(!active)return;active=false;document.querySelector('#result').textContent=win?'🏆 任务完成！':'💥 任务失败';document.querySelector('#over').classList.remove('hidden')}function pointer(e){const r=c.getBoundingClientRect(),p={x:e.clientX-r.left,y:e.clientY-r.top};let hit=[...units,...enemy].find(u=>Math.hypot(u.x-p.x,u.y-p.y)<20);if(hit&&hit.team===0){units.forEach(u=>u.sel=u===hit);selected=hit;say('已选中部队，点击地图下达指令')}else if(hit&&selected){fire(selected,hit)}else if(selected){moveTo(selected,p);units.filter(u=>u.sel&&u!==selected).forEach((u,i)=>moveTo(u,{x:p.x+(i%2)*24,y:p.y+(i%3)*20}))}else{say('先点选一支蓝色部队')}}c.addEventListener('pointerdown',e=>{if(active)pointer(e)});document.querySelector('#select').onclick=all;document.querySelector('#train').onclick=()=>{if(cash<700){say('资金不足');return}cash-=700;units.push({x:base.x+55,y:base.y+65,hp:100,max:100,team:0,sel:false});say('坦克已加入部队')};document.querySelector('#power').onclick=()=>{if(cash<500){say('资金不足');return}cash-=500;base.hp=Math.min(100,base.hp+8);say('发电厂已建成，基地获得支援')};document.querySelector('#allies').onclick=start;document.querySelector('#soviet').onclick=start;document.querySelector('#again').onclick=start;document.querySelector('#restart').onclick=()=>{active=false;document.querySelector('#start').classList.remove('hidden');document.querySelector('#over').classList.add('hidden')};window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='q')all()});window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);})();
-</script></body></html>
+<body>
+  <main>
+    <header class="top">
+      <span class="title">🎖️ 红色警戒：钢铁洪流</span>
+      <span class="stats">💰 <b id="money">6500</b>　⏱ <b id="clock">00:00</b></span>
+    </header>
+    <section class="field">
+      <canvas id="game"></canvas>
+      <div class="toast" id="toast">点选蓝色部队，再点地图下达指令</div>
+      <div class="overlay" id="start">
+        <div class="card">
+          <h1>钢铁洪流 · 即时战略</h1>
+          <p>采矿、扩建基地、训练装甲部队，摧毁敌军指挥部。点选己方单位后点击地图移动；点击敌军即可发起攻击。支持触屏和鼠标。</p>
+          <div class="choices"><button class="blue" id="allies">盟军开战</button><button class="primary" id="soviet">苏军开战</button></div>
+        </div>
+      </div>
+      <div class="overlay hidden" id="over">
+        <div class="card"><h1 id="result">战斗结束</h1><p>你的部队已经完成本次作战。</p><button class="primary" id="again">再来一局</button></div>
+      </div>
+    </section>
+    <div class="hint">触屏或鼠标：点选部队 → 点地图移动/攻击　·　点击「全军」快速选中</div>
+    <nav class="bar">
+      <button id="select">⚔️ 全军</button>
+      <button id="train">🛡️ 训练坦克　$700</button>
+      <button id="power">⚡ 发电支援　$500</button>
+      <button class="primary" id="restart">🔄 重开</button>
+    </nav>
+  </main>
+  <script>
+    (() => {
+      'use strict';
+      const canvas = document.querySelector('#game');
+      const ctx = canvas.getContext('2d');
+      const moneyLabel = document.querySelector('#money');
+      const clockLabel = document.querySelector('#clock');
+      const base = { x: 0, y: 0, hp: 100 };
+      const foe = { x: 0, y: 0, hp: 100 };
+      let width = 0, height = 0, units = [], enemies = [], shots = [];
+      let cash = 6500, elapsed = 0, lastFrame = 0, spawnTimer = 8, active = false;
+
+      function resize() {
+        const rect = canvas.getBoundingClientRect();
+        const ratio = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = rect.width * ratio;
+        canvas.height = rect.height * ratio;
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        width = rect.width;
+        height = rect.height;
+        base.x = width * .16; base.y = height * .55;
+        foe.x = width * .83; foe.y = height * .35;
+        draw();
+      }
+      new ResizeObserver(resize).observe(canvas);
+
+      function toast(message) {
+        const el = document.querySelector('#toast');
+        el.textContent = message;
+        el.style.opacity = '1';
+        clearTimeout(toast.timer);
+        toast.timer = setTimeout(() => { el.style.opacity = '.25'; }, 2200);
+      }
+
+      function makeUnit(x, y, team) {
+        return { x, y, hp: 100, maxHp: 100, team, selected: false, targetX: null, targetY: null, cooldown: 0 };
+      }
+
+      function start() {
+        resize();
+        cash = 6500; elapsed = 0; spawnTimer = 8;
+        base.hp = 100; foe.hp = 100;
+        units = [makeUnit(base.x + 48, base.y + 50, 0), makeUnit(base.x + 80, base.y + 75, 0), makeUnit(base.x + 68, base.y + 28, 0)];
+        enemies = [makeUnit(foe.x - 35, foe.y + 45, 1)];
+        shots = [];
+        active = true;
+        document.querySelector('#start').classList.add('hidden');
+        document.querySelector('#over').classList.add('hidden');
+        toast('基地已部署，指挥官！');
+        lastFrame = performance.now();
+        requestAnimationFrame(loop);
+      }
+
+      function fire(source, target) {
+        shots.push({ x: source.x, y: source.y, target, team: source.team, speed: 210 });
+      }
+
+      function closestTarget(unit) {
+        const targets = unit.team ? [...units, base] : [...enemies, foe];
+        return targets.filter(target => target.hp > 0)
+          .sort((a, b) => Math.hypot(a.x - unit.x, a.y - unit.y) - Math.hypot(b.x - unit.x, b.y - unit.y))[0];
+      }
+
+      function update(dt) {
+        elapsed += dt;
+        cash += dt * 3;
+        spawnTimer -= dt;
+        if (spawnTimer <= 0 && enemies.length < 7) {
+          enemies.push(makeUnit(foe.x + (Math.random() - .5) * 40, foe.y + (Math.random() - .5) * 40, 1));
+          spawnTimer = 12;
+        }
+        for (const unit of [...units, ...enemies]) {
+          if (unit.team && unit.targetX === null) {
+            unit.targetX = base.x;
+            unit.targetY = base.y;
+          }
+          if (unit.targetX !== null) {
+            const dx = unit.targetX - unit.x, dy = unit.targetY - unit.y, distance = Math.hypot(dx, dy);
+            if (distance < 4) { unit.targetX = unit.targetY = null; }
+            else { unit.x += dx / distance * Math.min(distance, 65 * dt); unit.y += dy / distance * Math.min(distance, 65 * dt); }
+          }
+          const target = closestTarget(unit);
+          if (target && Math.hypot(target.x - unit.x, target.y - unit.y) < 155 && unit.cooldown <= 0) {
+            fire(unit, target);
+            unit.cooldown = .85;
+          }
+          unit.cooldown = Math.max(0, unit.cooldown - dt);
+        }
+        for (const shot of shots) {
+          const dx = shot.target.x - shot.x, dy = shot.target.y - shot.y, distance = Math.hypot(dx, dy);
+          if (distance < 8) {
+            shot.target.hp -= shot.team ? 14 : 12;
+            shot.hit = true;
+          } else {
+            shot.x += dx / distance * shot.speed * dt;
+            shot.y += dy / distance * shot.speed * dt;
+          }
+        }
+        shots = shots.filter(shot => !shot.hit);
+        enemies = enemies.filter(unit => unit.hp > 0);
+        units = units.filter(unit => unit.hp > 0);
+        if (foe.hp <= 0) finish(true);
+        else if (base.hp <= 0) finish(false);
+      }
+
+      function loop(timestamp) {
+        if (!active) return;
+        const dt = Math.min(.04, (timestamp - lastFrame) / 1000);
+        lastFrame = timestamp;
+        update(dt);
+        moneyLabel.textContent = Math.floor(cash);
+        clockLabel.textContent = `${String(Math.floor(elapsed / 60)).padStart(2, '0')}:${String(Math.floor(elapsed % 60)).padStart(2, '0')}`;
+        draw();
+        if (active) requestAnimationFrame(loop);
+      }
+
+      function drawBuilding(building, color, icon) {
+        ctx.fillStyle = '#111827';
+        ctx.fillRect(building.x - 25, building.y - 22, 50, 44);
+        ctx.strokeStyle = color; ctx.lineWidth = 3;
+        ctx.strokeRect(building.x - 25, building.y - 22, 50, 44);
+        ctx.font = '25px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(icon, building.x, building.y + 8);
+        ctx.fillStyle = '#111'; ctx.fillRect(building.x - 23, building.y - 30, 46, 4);
+        ctx.fillStyle = '#22c55e'; ctx.fillRect(building.x - 23, building.y - 30, 46 * Math.max(0, building.hp / 100), 4);
+      }
+
+      function drawUnit(unit) {
+        ctx.fillStyle = unit.team ? '#ef4444' : '#60a5fa';
+        ctx.beginPath(); ctx.arc(unit.x, unit.y, 11, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0f172a'; ctx.fillRect(unit.x - 7, unit.y - 4, 14, 8);
+        ctx.fillStyle = '#cbd5e1'; ctx.fillRect(unit.x, unit.y - 2, 14, 3);
+        if (unit.selected) {
+          ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(unit.x, unit.y, 16, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.fillStyle = '#111'; ctx.fillRect(unit.x - 12, unit.y - 17, 24, 3);
+        ctx.fillStyle = '#22c55e'; ctx.fillRect(unit.x - 12, unit.y - 17, 24 * Math.max(0, unit.hp / unit.maxHp), 3);
+      }
+
+      function draw() {
+        if (!width || !height) return;
+        ctx.clearRect(0, 0, width, height);
+        ctx.fillStyle = '#283c2b'; ctx.fillRect(0, 0, width, height);
+        for (let i = 0; i < 110; i++) {
+          ctx.fillStyle = i % 3 ? '#30482f' : '#455a35';
+          ctx.fillRect((i * 137) % width, (i * 79) % height, 15, 12);
+        }
+        ctx.fillStyle = '#17466a'; ctx.fillRect(0, height * .48, width, 30);
+        ctx.fillStyle = '#746b56'; ctx.fillRect(width * .48, height * .46, width * .08, 68);
+        for (let i = 0; i < 8; i++) {
+          ctx.fillStyle = '#eab308'; ctx.beginPath();
+          ctx.arc(width * .28 + (i % 4) * 16, height * .3 + Math.floor(i / 4) * 15, 5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        drawBuilding(base, '#2563eb', '🏛️');
+        drawBuilding(foe, '#dc2626', '🏭');
+        units.forEach(drawUnit); enemies.forEach(drawUnit);
+        for (const shot of shots) {
+          ctx.fillStyle = shot.team ? '#fb923c' : '#fde047';
+          ctx.beginPath(); ctx.arc(shot.x, shot.y, 3, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      function finish(won) {
+        if (!active) return;
+        active = false;
+        document.querySelector('#result').textContent = won ? '🏆 任务完成！' : '💥 任务失败';
+        document.querySelector('#over').classList.remove('hidden');
+      }
+
+      function handlePointer(event) {
+        const rect = canvas.getBoundingClientRect();
+        const point = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+        const hit = [...units, ...enemies].find(unit => Math.hypot(unit.x - point.x, unit.y - point.y) < 20);
+        if (hit && hit.team === 0) {
+          units.forEach(unit => { unit.selected = unit === hit; });
+          toast('已选中部队，点击地图下达指令');
+        } else if (hit && hit.team === 1) {
+          units.filter(unit => unit.selected).forEach(unit => fire(unit, hit));
+        } else {
+          const selected = units.filter(unit => unit.selected);
+          selected.forEach((unit, index) => {
+            unit.targetX = point.x + (index % 2) * 24;
+            unit.targetY = point.y + (index % 3) * 20;
+          });
+        }
+      }
+
+      canvas.addEventListener('pointerdown', event => { if (active) handlePointer(event); });
+      document.querySelector('#select').addEventListener('click', () => {
+        units.forEach(unit => { unit.selected = true; });
+        toast('已选中全部作战单位');
+      });
+      document.querySelector('#train').addEventListener('click', () => {
+        if (cash < 700) { toast('资金不足'); return; }
+        cash -= 700; units.push(makeUnit(base.x + 55, base.y + 65, 0)); toast('坦克已加入部队');
+      });
+      document.querySelector('#power').addEventListener('click', () => {
+        if (cash < 500) { toast('资金不足'); return; }
+        cash -= 500; base.hp = Math.min(100, base.hp + 8); toast('电力支援已恢复基地状态');
+      });
+      document.querySelector('#allies').addEventListener('click', start);
+      document.querySelector('#soviet').addEventListener('click', start);
+      document.querySelector('#again').addEventListener('click', start);
+      document.querySelector('#restart').addEventListener('click', () => {
+        active = false;
+        document.querySelector('#start').classList.remove('hidden');
+        document.querySelector('#over').classList.add('hidden');
+      });
+      window.addEventListener('resize', resize);
+    })();
+  </script>
+</body>
+</html>
